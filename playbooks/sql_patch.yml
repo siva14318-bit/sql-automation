@@ -1,0 +1,30 @@
+---
+- name: SQL Server Patch Deployment
+  hosts: all
+  gather_facts: no
+
+  vars:
+    script_dir: "C:\\DBA\\Scripts"
+    script_name: "Install-SQL2017Patch.ps1"
+
+  tasks:
+
+    - name: Ensure SQL script folder exists
+      ansible.windows.win_file:
+        path: "{{ script_dir }}"
+        state: directory
+
+    - name: Copy SQL Patch PowerShell script to server
+      ansible.windows.win_copy:
+        src: "files/{{ script_name }}"
+        dest: "{{ script_dir }}\\{{ script_name }}"
+
+    - name: Execute SQL Patch PowerShell script
+      ansible.windows.win_shell: >
+        powershell.exe -ExecutionPolicy Bypass
+        -File "{{ script_dir }}\\{{ script_name }}"
+      register: patch_result
+
+    - name: Output of SQL patch script
+      debug:
+        var: patch_result.stdout_lines
